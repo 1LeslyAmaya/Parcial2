@@ -146,7 +146,6 @@ footer{padding:2rem 0 3rem; text-align:center; color:var(--muted);}
 </style>
 </head>
 <body>
-  !-- Top bar -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-logo">f</div>
@@ -164,14 +163,205 @@ footer{padding:2rem 0 3rem; text-align:center; color:var(--muted);}
   </header>
 
   <main class="container">
-    <!-- Left -->
     <aside class="sidebar">
       <div class="card-box">
         <div class="section-title">Perfil</div>
+        <a class="nav-item" href="#"><div class="mini"></div><span class="text">John Doe</span></a>
         <a class="nav-item" href="#"><div class="mini">✏️</div><span class="text">Editar perfil</span></a>
         <a class="nav-item" href="#"><div class="mini">📝</div><span class="text">Your posts</span></a>
       </div>
+       <div class="card-box">
+        <div class="section-title">Favorites</div>
+        <a class="nav-item" href="#"><div class="mini"></div><span class="text">News Feed</span></a>
+        <a class="nav-item" href="#"><div class="mini">✉️</div><span class="text">Messages</span></a>
+        <a class="nav-item" href="#"><div class="mini">📅</div><span class="text">Events</span></a>
+        <a class="nav-item" href="#"><div class="mini">🖼️</div><span class="text">Photos</span></a>
 
+        <a class="nav-item" href="#"><div class="mini">📄</div><span class="text">Pages</span></a>
+        <a class="nav-item" href="#"><div class="mini">👥</div><span class="text">Groups</span></a>
+        <a class="nav-item" href="#"><div class="mini">🧩</div><span class="text">Apps</span></a>
+      </div>
+    </aside>
 
+    <section class="feed">
+      <!-- Composer -->
+      <article class="composer">
+        <div class="row">
+          <div class="avatar"></div>
+          <textarea id="composerText" placeholder="¿Qué estás pensando?"></textarea>
+        </div>
+        <div class="actions">
+          <div class="row" style="align-items:center;">
+            <span class="chip">📷 Foto</span>
+            <span class="chip">📍 Check-in</span>
+            <span class="chip">😊 Estado</span>
+          </div>
+          <button id="publishBtn" class="btn" disabled>Publicar</button>
+        </div>
+      </article>
 
+      <div id="feedList"></div>
+    </section>
+
+    <aside class="rightcol">
+      <div class="widget">
+        <h4>Trending</h4>
+        <div class="trend"><div class="mini"></div><div><strong>Uf finibus massa nisl, eu condimentum dui dignissim</strong><br><span class="muted"></span></div></div>
+        <div class="trend"><div class="mini"></div><div><strong>Vivamus a mi velit</strong><br><span class="muted"></span></div></div>
+        <div class="trend"><div class="mini"></div><div><strong>Praesent vel tortor dictum molestie leo non, tempor velit</strong><br><span class="muted"></span></div></div>
+        </div>
+        <div class="trend"><div class="mini"></div><div><strong>see more</strong><br><span class="muted"></span></div></div>
+      </div>
+
+      <div class="widget">
+        <h4>Sponsored</h4>
+        <div class="trend"><div class="mini">📰</div><div><a class="link" href="#">Resumen de noticias</a><br><span class="muted">12 min</span></div></div>
+        <div class="trend"><div class="mini">🎥</div><div><a class="link" href="#">Video popular del día</a><br><span class="muted">2.1K vistas</span></div></div>
+      </div>
+
+ 
+      </div>
+    </aside>
+  </main>
+
+  <footer>facebook.com</footer>
+<script>
+
+const seedPosts = [
+  {
+    id: crypto.randomUUID(),
+    author: "Jane Doe",
+    time: "Hace 3 h",
+    text: "La vida es linda a su manera",
+    img: "https://picsum.photos/seed/parcela/800/420",
+    likes: 7,
+    comments: [{author:"Camila", text:"Esoo "}]
+  }
+];
+
+let posts = [...seedPosts];
+
+const $ = sel => document.querySelector(sel);
+const el = (tag, cls) => { const n = document.createElement(tag); if(cls) n.className = cls; return n; };
+
+function renderPosts(list){
+  const wrap = $("#feedList");
+  wrap.innerHTML = "";
+  list.forEach(p => wrap.appendChild(renderPost(p)));
+}
+
+function renderPost(p){
+  const card = el("article", "card");
+// head
+  const head = el("div","card-head");
+  const ava = el("div","avatar");
+  const meta = el("div","meta");
+  const name = el("span","name"); name.textContent = p.author;
+  const time = el("span","time"); time.textContent = p.time;
+  meta.append(name,time);
+  head.append(ava, meta);
+
+  // content
+  const cont = el("div","card-content");
+  const text = el("div","card-text"); text.textContent = p.text;
+  cont.appendChild(text);
+  if(p.img){
+    const media = el("div","card-media");
+    const img = new Image(); img.src = p.img; img.alt = "";
+    media.appendChild(img); cont.appendChild(media);
+  }
+
+  // counts
+  const counts = el("div","counts");
+  counts.textContent = `${p.likes} Me gusta • ${p.comments.length} comentarios`;
+
+  const actions = el("div","card-actions");
+  const likeBtn = el("button"); likeBtn.textContent = "👍 Me gusta";
+  const cmtBtn  = el("button"); cmtBtn.textContent  = "💬 Comentar";
+  const shareBtn= el("button"); shareBtn.textContent= "↗️ Compartir";
+  actions.append(likeBtn, cmtBtn, shareBtn);
+
+  const comWrap = el("div","comments");
+  const list = el("div");
+  p.comments.forEach(c=>{
+    const row = el("div","comment");
+    const av = el("div","avatar");
+    const bubble = el("div","bubble"); bubble.innerHTML = `<strong>${c.author}:</strong> ${c.text}`;
+    row.append(av, bubble); list.appendChild(row);
+  });
+
+  const inputRow = el("div","comment");
+  const av2 = el("div","avatar");
+  const input = document.createElement("input");
+  input.placeholder = "Escribe un comentario…";
+  input.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && input.value.trim()){
+      p.comments.push({author:"Tú", text: input.value.trim()});
+      input.value="";
+      renderPosts(posts);
+      toggleComments(card, true);
+    }
+  });
+  inputRow.append(av2,input);
+  comWrap.append(list, inputRow);
+
+  // events
+  likeBtn.addEventListener("click", ()=>{
+    p.likes++;
+    counts.textContent = `${p.likes} Me gusta • ${p.comments.length} comentarios`;
+    likeBtn.disabled = true;
+    setTimeout(()=> likeBtn.disabled=false, 800);
+  });
+  cmtBtn.addEventListener("click", ()=> toggleComments(card));
+
+  // assemble
+  card.append(head, cont, counts, actions, comWrap);
+  return card;
+}
+
+function toggleComments(card, forceOpen=false){
+  const box = card.querySelector(".comments");
+  const isOpen = box.style.display === "block";
+  box.style.display = (forceOpen || !isOpen) ? "block" : "none";
+}
+
+const composer = $("#composerText");
+const publishBtn = $("#publishBtn");
+
+composer.addEventListener("input", ()=>{
+  publishBtn.disabled = composer.value.trim().length===0;
+});
+
+publishBtn.addEventListener("click", ()=>{
+  const text = composer.value.trim();
+  if(!text) return;
+  const post = {
+    id: crypto.randomUUID(),
+    author: "Tú",
+    time: "Ahora",
+    text,
+    img:"",
+    likes:0,
+    comments:[]
+  };
+  posts.unshift(post);
+  composer.value = "";
+  publishBtn.disabled = true;
+  renderPosts(posts);
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+$("#search").addEventListener("input", (e)=>{
+  const q = e.target.value.toLowerCase();
+  if(!q){ renderPosts(posts); return; }
+  const filtered = posts.filter(p =>
+    p.author.toLowerCase().includes(q) ||
+    p.text.toLowerCase().includes(q)
+  );
+  renderPosts(filtered);
+});
+
+renderPosts(posts);
+</script>
+</body>
 </html>
